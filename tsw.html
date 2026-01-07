@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <title>AI丿质子的TSW6速查表</title>
+        <style>
+            body {
+                background: #111;
+                font-family: Arial, sans-serif;
+                padding: 20px;
+                color: #ccc;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: separate; /* 必须 */
+                border-spacing: 0;         /* 去掉内部间距 */
+                table-layout: fixed;
+
+                border: 1px solid #444;
+                border-radius: 10px;       /* 圆角 */
+                overflow: hidden;          /* 让圆角真正生效 */
+            }
+
+            thead th {
+                background: #1a1a1a;
+                color: #bbb;
+                padding: 10px 12px;
+                text-align: left;
+                border-bottom: 1px solid #444;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            tbody td {
+                padding: 10px 12px;
+                border-bottom: 1px solid #333;
+                color: #ddd;
+                word-wrap: break-word;
+                white-space: normal;
+            }
+
+            tbody tr:last-child td {
+                border-bottom: none; /* 最后一行不需要底线 */
+            }
+
+            tbody tr:hover {
+                background: #1f1f1f;
+            }
+
+            .detail-link {
+                color: #4da6ff;
+                cursor: pointer;
+                text-decoration: underline;
+            }
+
+            /* === Modal 样式 === */
+            .modal-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.7);
+                display: none;
+                justify-content: center;
+                align-items: center;
+                z-index: 999;
+            }
+
+            .modal {
+                background: #1a1a1a;
+                padding: 20px;
+                width: 500px;
+                border-radius: 10px;
+                border: 1px solid #444;
+                box-shadow: 0 0 20px rgba(0,0,0,0.5);
+                color: #ddd;
+                position: relative;
+                max-height: 80vh;
+                overflow-y: auto;
+            }
+
+            .modal-close {
+                position: absolute;
+                right: 12px;
+                top: 10px;
+                font-size: 20px;
+                color: #aaa;
+                cursor: pointer;
+            }
+
+            .modal-close:hover {
+                color: #fff;
+            }
+        </style>
+    </head>
+    <body>
+        <div style="text-align: center;">
+            <h1>欢迎使用<a style="color: white" href="https://github.com/zhizi42/TSW-Download-Tools/releases">TSW6下载工具</a></h1>
+            <h1>或<a style="color: white" href="tsw6.torrent" download="TrainSimWorld6.torrennt">点我下载TSW6种子文件</a></h1>
+            <p>DLC路径：WindowsNoEditor\TS2Prototype\Content\DLC</p>
+            <p>Ctrl+F搜索想要的DLC名字，自由选择要下载的DLC吧~</p>
+            <p>推荐使用<a href="https://www.qbittorrent.org/">qBittorrent</a>，若打不开官方链接，可前往<a href="https://file.zhizi42.top:555/file/">质子文件站</a>下载副本（点击链接进入后Ctrl+F搜索qbittorrent，可能不是最新版），有迅雷会员可以使用迅雷</p>
+            <p>由于种子下载速度过慢，部分文件大小和校验和可能不正确，请等待更新~</p>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 100px;">
+                        AppID
+                    </th>
+                    <th>
+                        DLC名字
+                    </th>
+                    <th>
+                        DLC文件名字
+                    </th>
+                    <th>
+                        DLC文件中文名
+                    </th>
+                    <th style="width: 100px;">
+                        文件大小
+                    </th>
+                    <th style="width: 70px;">
+                        详情
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+
+        <p style="text-align: center; color:#4da6ff">如果发现数据有错误/有任何建议，请<a style="color: white;" href="https://qm.qq.com/q/Bay9pEqfwO">加QQ群</a>联系群主反馈</p>
+        <p style="text-align: center;">特别感谢 某不愿意透露姓名的 Large Language Model</p>
+
+        <!-- 弹窗 -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal">
+                <span class="modal-close" onclick="closeModal()">×</span>
+
+                <img id="detailImg" alt="DLC图片加载中……">
+                <div id="detailText"></div>
+            </div>
+        </div>
+        
+        <script>
+        let tableData = []; // 保存 JSON 中的全部数据，供弹窗使用
+
+        // 页面加载时自动从 data.json 加载
+        document.addEventListener("DOMContentLoaded", () => {
+            loadJsonData();
+        });
+
+        // 从 data.json 加载数据
+        async function loadJsonData() {
+            try {
+                const res = await fetch("tsw6_dlc_list.json");
+                if (!res.ok) {
+                    throw new Error("加载 data.json 失败：" + res.status);
+                }
+                const data = await res.json();
+                if (!Array.isArray(data)) {
+                    throw new Error("JSON 不是一个 list 数组");
+                }
+
+                tableData = data;
+                renderTable(data);
+            } catch (err) {
+                console.error(err);
+                alert("加载 JSON 数据失败，请检查 data.json 是否存在以及路径是否正确。");
+            }
+        }
+
+        // 渲染表格
+        function renderTable(dataList) {
+            const tbody = document.getElementById("tableBody");
+
+            tbody.innerHTML = "";
+
+            keyList = ["id", "name", "path","schinese", "size"];
+
+            if (!dataList.length) {
+                return;
+            }
+
+            // 生成数据行
+            dataList.forEach((item, index) => {
+                const tr = document.createElement("tr");
+
+                keyList.forEach((key) => {
+                    const td = document.createElement("td");
+                    let v = item[key];
+                    if (key === "size") {
+                        v = formatSize(v);
+                    }
+                    td.textContent = v != null ? String(v) : "";
+                    tr.appendChild(td);
+                });
+
+                // 详情单元格
+                const actionTd = document.createElement("td");
+                const span = document.createElement("span");
+                span.className = "detail-link";
+                span.textContent = "详情";
+                span.onclick = () => openModalByIndex(index);
+                actionTd.appendChild(span);
+                tr.appendChild(actionTd);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 打开弹窗，传入的是当前行在 tableData 里的 index
+        function openModalByIndex(index) {
+            const item = tableData[index];
+            if (!item) return;
+
+            let appId;
+            if (item.id != null) {
+                appId = item.id;
+                document.getElementById("detailImg").src = `https://home.zhizi42.top:5556/image/${appId}`;
+            } else {
+                appId = "未知ID";
+            }
+
+            const detailText = document.getElementById("detailText");
+            detailText.innerHTML = `
+            <h3>DLC详情：</h3>
+            <p>App ID：${appId}</p>
+            <p>DLC名字：${item.name != null ? item.name : "未知名字"}</p>
+            <p>DLC文件名：${item.path != null ? item.path : "未知文件名"}</p>
+            <p>DLC中文名：${item.schinese != null ? item.schinese : "暂无中文名"}</p>
+            <p>DLC文件易读大小：${item.size != null ? formatSize(item.size) : "未知大小"}</p>
+            <p>DLC文件准确大小：${item.size != null ? item.size + " Byte" : "未知大小"}</p>
+            <p>DLC文件sha256校验和：${item.hash != null ? item.hash : "未知校验和"}</p>
+            <a style="color:#4da6ff;" target="_blank" href="https://store.steampowered.com/app/${appId}/">Steam官方链接</a>
+            <a style="color:#4da6ff;" target="_blank" href="https://steamdb.info/app/${appId}/">SteamDB DLC链接</a>
+            <a style="color:#4da6ff;" target="_blank" href="https://steamdb.info/depot/${appId}/">SteamDB Depot链接</a>
+            `;
+
+            document.getElementById("modalOverlay").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("modalOverlay").style.display = "none";
+        }
+
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            if (bytes < 0 || isNaN(bytes)) return 'Invalid size';
+
+            const units = ['B', 'KiB', 'MiB', 'GiB'];
+            const k = 1024;
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            const size = bytes / Math.pow(k, i);
+
+            const formatted = parseFloat(size.toFixed(2));
+
+            return `${formatted} ${units[i]}`;
+        }
+
+        </script>
+
+    </body>
+</html>

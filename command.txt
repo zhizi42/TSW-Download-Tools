@@ -1,0 +1,7 @@
+7z a D:\TrainSimWorld6.7z "D:\Games\steamapps\common\Train Sim World 6" -t7z -m0=FLZMA2 -mx=9 -md=1024m -mfb=273 -ms=on -mmt=32 -myfd=bcj2 -myfd=bcj -xr!"Train Sim World 6\WindowsNoEditor\TS2Prototype\Content\DLC\*"
+
+7z a D:\VC2022.7z "D:\VC2022\install.bat" "D:\VC2022\VC_redist.x64.exe" "D:\VC2022\VC_redist.x86.exe"  -t7z -m0=FLZMA2 -mx=9 -md=1024m -mfb=273 -ms=on -mmt=32 -myfd=bcj2 -myfd=bcj
+
+7z a D:\DirectX.7z "D:\DirectX\*"  -t7z -m0=FLZMA2 -mx=9 -md=1024m -mfb=273 -ms=on -mmt=32 -myfd=bcj2 -myfd=bcj
+
+python -m nuitka --enable-plugin=pyside6 --windows-console-mode=attach --mode=onefile --show-progress --windows-icon-from-ico=icon.ico main.py

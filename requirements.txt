@@ -1,0 +1,6 @@
+requests
+PySide6
+PySide6-Fluent-Widgets
+py7zr
+pywin32
+nuitka
